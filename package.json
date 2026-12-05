@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --experimental-strip-types tests/verify.ts && node --experimental-strip-types tests/dlp.test.ts && node --experimental-strip-types tests/policy.test.ts && node --experimental-strip-types tests/fingerprint.test.ts && node --experimental-strip-types tests/audit.test.ts && node --experimental-strip-types tests/rateLimit.test.ts && node --experimental-strip-types tests/postmortem.test.ts"
+    "test": "npx tsx tests/verify.ts && npx tsx tests/dlp.test.ts && npx tsx tests/policy.test.ts && npx tsx tests/fingerprint.test.ts && npx tsx tests/audit.test.ts && npx tsx tests/rateLimit.test.ts && npx tsx tests/postmortem.test.ts"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
@@ -24,6 +24,7 @@
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
+    "tsx": "^4.23.15",
     "typescript": "^5.7.3"
   }
 }
