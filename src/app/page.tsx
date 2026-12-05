@@ -1,9 +1,9 @@
+import { ArchitectureStrip } from "@/components/ArchitectureStrip";
 import CommandConsole from "@/components/CommandConsole";
 
 export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#090C12] text-slate-100">
-      {/* Top Navigation */}
       <header className="border-b border-slate-800/80 bg-[#090C12]/90 backdrop-blur sticky top-0 z-20">
         <div className="max-w-[1320px] mx-auto px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -33,7 +33,6 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hero + Live Product Workbench */}
       <main className="flex-1 max-w-[1320px] w-full mx-auto px-6 py-8 space-y-8">
         <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800/70 pb-6">
           <div className="max-w-2xl space-y-2">
@@ -66,16 +65,17 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Live Workbench */}
         <section aria-label="Multi-Agent Command Console">
           <CommandConsole />
         </section>
+
+        <ArchitectureStrip />
       </main>
 
       <footer className="border-t border-slate-800/80 py-5 mt-12">
         <div className="max-w-[1320px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <span>RelayMesh · Built by Team BurgerOS (Anant Singhal, Aaditya Singhal, Satvik Srivastava)</span>
-          <span className="font-mono">Next.js 15 · TypeScript · @google/genai · Zod · Deterministic DLP</span>
+          <span className="font-mono">Next.js 16 · TypeScript · @google/genai · Zod · Deterministic DLP</span>
         </div>
       </footer>
     </div>
