@@ -14,7 +14,7 @@ export const PRESET_SCENARIOS: IncidentScenario[] = [
     label: "Checkout Double-Charge Race",
     service: "payments-api",
     severityHint: "SEV-1",
-    summary: "Concurrent retry storm causing duplicate Stripe charges after Redis TTL refactor.",
+    summary: "Concurrent retry storm causing duplicate charges after Redis TTL refactor.",
     githubUrl: "",
     logs: `2026-12-06T03:14:02.118Z WARN  [payments-api] High retry rate detected on POST /v2/checkout/confirm (p99=4820ms)
 2026-12-06T03:14:02.409Z ERROR [payments-api] DuplicateChargeDetected: order_id=ord_98412a charged twice within 310ms
@@ -56,5 +56,19 @@ export const PRESET_SCENARIOS: IncidentScenario[] = [
 2026-12-06T11:05:19.221Z ERROR [auth-edge] HTTP 401 spike on /api/v1/* (38.5% of active mobile sessions rejected)
 2026-12-06T11:05:20.005Z WARN  [auth-edge] JWKS cache TTL hardcoded to 86400s with no unknown-kid cache invalidation fallback
   at getSigningKey (src/lib/auth/jwksClient.ts:22:11)`,
+  },
+  {
+    id: "k8s-oomkill-leak",
+    label: "Worker OOMKill Memory Leak",
+    service: "pdf-renderer",
+    severityHint: "SEV-2",
+    summary: "Unbounded in-memory Buffer cache causing Kubernetes pods to OOMKill every 14 minutes.",
+    githubUrl: "",
+    logs: `2026-12-06T14:18:01.112Z WARN  [pdf-renderer] Heap usage at 1912MB / 2048MB (93.4%) in pod pdf-renderer-6c8b9
+2026-12-06T14:18:19.440Z ERROR [pdf-renderer] FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+  at cacheRenderedPdf (src/services/pdf/renderCache.ts:37:12)
+  at generateInvoicePdf (src/workers/invoiceWorker.ts:68:18)
+2026-12-06T14:18:20.002Z ERROR [kubelet] Container pdf-renderer terminated with ExitCode 137 (OOMKilled)
+2026-12-06T14:18:21.305Z WARN  [pdf-renderer] Map<string, Buffer> cache has 4,812 entries with no maxEntries or LRU eviction configured`,
   },
 ];
