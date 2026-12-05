@@ -1,7 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import type { z } from "zod";
-
-const MODEL_ID = "gemini-3.5-flash-lite";
+import { LLM_MAX_RETRIES, LLM_TEMPERATURE, RELAYMESH_MODEL_ID } from "./constants";
 
 function getClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -9,6 +8,10 @@ function getClient(): GoogleGenAI {
     throw new Error("GEMINI_API_KEY is not configured on the server.");
   }
   return new GoogleGenAI({ apiKey });
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export async function callStructuredAgent<T>(params: {
@@ -26,15 +29,15 @@ Return ONLY valid raw JSON (no markdown fences, no commentary) matching this exa
 ${params.jsonShapeHint}`;
 
   let lastErr: unknown;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt <= LLM_MAX_RETRIES; attempt++) {
     try {
       const response = await ai.models.generateContent({
-        model: MODEL_ID,
+        model: RELAYMESH_MODEL_ID,
         contents: fullPrompt,
         config: {
           systemInstruction: params.systemInstruction,
           responseMimeType: "application/json",
-          temperature: 0.2,
+          temperature: LLM_TEMPERATURE,
         },
       });
 
@@ -50,10 +53,14 @@ ${params.jsonShapeHint}`;
       return {
         data: validated,
         latencyMs: Date.now() - start,
-        model: MODEL_ID,
+        model: RELAYMESH_MODEL_ID,
       };
     } catch (err) {
       lastErr = err;
+      if (attempt < LLM_MAX_RETRIES) {
+        const backoffMs = 250 * Math.pow(2, attempt) + Math.floor(Math.random() * 120);
+        await sleep(backoffMs);
+      }
     }
   }
 
