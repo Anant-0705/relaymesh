@@ -1,23 +1,12 @@
+import { MAX_LOG_CHARS } from "./constants";
+import { redactSecrets } from "./dlp";
+import { evaluateDeterministicPolicies, type DeterministicPolicyResult } from "./policy";
 import type { GitHubContext, LogSignals } from "./schemas";
 
-const SECRET_PATTERNS: Array<{ name: string; regex: RegExp }> = [
-  { name: "AWS Key", regex: /AKIA[0-9A-Z]{16}/g },
-  { name: "API Token", regex: /(sk_[a-zA-Z0-9]{20,}|ghp_[a-zA-Z0-9]{20,}|AIza[0-9A-Za-z\-_]{35})/g },
-  { name: "Bearer Token", regex: /Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi },
-  { name: "DB Password", regex: /(postgres|mysql|mongodb):\/\/[^:\s]+:([^@\s]+)@/gi },
-];
+export { evaluateDeterministicPolicies, type DeterministicPolicyResult };
 
 export function extractLogSignals(rawLogs: string): LogSignals {
-  let sanitized = rawLogs;
-  let redactedSecretsCount = 0;
-
-  for (const pat of SECRET_PATTERNS) {
-    const matches = sanitized.match(pat.regex);
-    if (matches) {
-      redactedSecretsCount += matches.length;
-      sanitized = sanitized.replace(pat.regex, `[REDACTED_${pat.name.toUpperCase().replace(/\s+/g, "_")}]`);
-    }
-  }
+  const { sanitized, redactedCount } = redactSecrets(rawLogs);
 
   const lines = sanitized.split(/\r?\n/).filter((l) => l.trim().length > 0);
   const errorCount = lines.filter((l) => /\b(ERROR|FATAL|EXCEPTION|PANIC|CRITICAL|ERR_)\b/i.test(l)).length;
@@ -36,9 +25,9 @@ export function extractLogSignals(rawLogs: string): LogSignals {
     lineCount: lines.length,
     errorCount,
     http5xxCount,
-    redactedSecretsCount,
+    redactedSecretsCount: redactedCount,
     detectedFiles: Array.from(fileMatches).slice(0, 10),
-    sanitizedLogs: sanitized.slice(0, 12000),
+    sanitizedLogs: sanitized.slice(0, MAX_LOG_CHARS),
   };
 }
 
@@ -118,54 +107,4 @@ export async function fetchGitHubContext(url?: string): Promise<GitHubContext | 
       note: "GitHub API rate-limited or repository is private; continuing with log evidence.",
     };
   }
-}
-
-export interface DeterministicPolicyResult {
-  rule: string;
-  status: "PASS" | "WARN" | "FAIL";
-  detail: string;
-}
-
-export function evaluateDeterministicPolicies(
-  unifiedDiff: string,
-  severity: string,
-  redactedSecretsCount: number
-): DeterministicPolicyResult[] {
-  const checks: DeterministicPolicyResult[] = [];
-
-  const hasDestructiveOps = /\b(DROP\s+TABLE|DELETE\s+FROM|rm\s+-rf|TRUNCATE\s+TABLE|--force)\b/i.test(unifiedDiff);
-  checks.push({
-    rule: "No Destructive Mutations",
-    status: hasDestructiveOps ? "FAIL" : "PASS",
-    detail: hasDestructiveOps
-      ? "Detected destructive SQL/shell command in proposed remediation."
-      : "No destructive DDL/shell commands found in patch diff.",
-  });
-
-  const hasSecretLeak = SECRET_PATTERNS.some((p) => p.regex.test(unifiedDiff));
-  checks.push({
-    rule: "Zero Hardcoded Secrets",
-    status: hasSecretLeak ? "FAIL" : "PASS",
-    detail: hasSecretLeak
-      ? "Potential credential or token detected inside generated diff."
-      : `Clean diff; ${redactedSecretsCount} inbound secret(s) scrubbed prior to inference.`,
-  });
-
-  const diffLines = unifiedDiff.split(/\r?\n/).filter((l) => l.startsWith("+") || l.startsWith("-")).length;
-  checks.push({
-    rule: "Minimal Blast-Radius Diff",
-    status: diffLines > 80 ? "WARN" : "PASS",
-    detail: `Patch touches ${diffLines} changed line(s) (threshold: <=80 lines for fast rollback).`,
-  });
-
-  checks.push({
-    rule: "Severity Approval Gate",
-    status: severity === "SEV-1" || severity === "SEV-2" ? "WARN" : "PASS",
-    detail:
-      severity === "SEV-1" || severity === "SEV-2"
-        ? `${severity} incidents strictly require human-in-the-loop sign-off before execution.`
-        : `${severity} severity eligible for fast-track review.`,
-  });
-
-  return checks;
 }
