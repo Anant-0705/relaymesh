@@ -2,33 +2,34 @@
 
 Built by **Team BurgerOS** (Anant Singhal, Aaditya Singhal, Satvik Srivastava — KIET Deemed to be University) for the **Zyrelyx Global AI Hackathon 2026**.
 
-## What It Does
-RelayMesh is a production-grade, 4-agent orchestration platform that turns raw production error logs (and optional public GitHub PR/commit context) into a verified remediation patch diff, safe rollback command, deterministic security audit, and exportable Markdown postmortem — streamed in real time over Server-Sent Events (SSE).
+- **Live App (Vercel):** https://relaymesh-zeta.vercel.app/
+- **Narrated Demo Video (1080p + ElevenLabs):** https://youtu.be/wtx_a4J1D30
+- **Devpost Submission:** https://devpost.com/software/relaymesh-9ko72p
 
-## Architecture (4-Agent Typed DAG)
-1. **Pre-Inference Deterministic Tooling (`src/lib/agents/tools.ts`)**
-   - Scrubs leaked AWS keys, Bearer tokens, API keys, and DB passwords before any LLM call.
-   - Extracts error counts, HTTP 5xx spikes, and file paths.
-   - Optionally fetches recent commits & PR file diffs via the GitHub REST API.
-2. **Agent 01 — Intake & Triage (`gemini-3.5-flash-lite` + Zod schema)**
-   - Assigns severity (`SEV-1`–`SEV-4`), deduplication fingerprint, blast radius, and immediate containment.
-3. **Agent 02 — Root-Cause Investigator**
-   - Correlates stack traces and commit history to pinpoint exact suspect files, line ranges, and an evidence chain.
-4. **Agent 03 — Remediation Architect**
-   - Synthesizes a minimal unified `git diff`, safe rollback command, and verification checklist.
-5. **Agent 04 — Policy & Safety Critic**
-   - Runs hard-enforced deterministic safety checks (no destructive SQL/shell ops, zero hardcoded secrets, minimal diff blast radius, mandatory human approval gate for `SEV-1`/`SEV-2`). The LLM cannot override a deterministic `FAIL`.
+## What It Does
+RelayMesh is a production-grade, 4-agent orchestration platform that turns raw production error logs (and optional public GitHub PR/commit context) into a verified remediation patch diff, safe rollback command, deterministic security audit, and exportable Markdown postmortem — streamed in real time over Server-Sent Events (SSE) in ~10 seconds.
+
+## Modular Architecture
+- `src/lib/agents/dlp.ts` — Pre-inference deterministic secret redaction (AWS, GitHub, GCP, JWT, Bearer, DB passwords, PEM keys).
+- `src/lib/agents/fingerprint.ts` — Timestamp-invariant SHA-256 incident deduplication.
+- `src/lib/agents/policy.ts` — Fail-closed deterministic safety rules (no destructive SQL/shell, zero secrets, diff blast-radius cap, rollback check, SEV-1/2 human approval gate).
+- `src/lib/agents/audit.ts` — Tamper-evident SHA-256 hash-chained audit records.
+- `src/lib/agents/rateLimit.ts` — Sliding-window IP rate limiter for `POST /api/orchestrate`.
+- `src/lib/agents/orchestrator.ts` — 4-stage typed DAG (`Intake & Triage` → `Root-Cause Investigator` → `Remediation Architect` → `Policy & Safety Critic`) powered by `gemini-3.5-flash-lite` + Zod.
+- `src/components/` — Modular UI (`CommandConsole`, `AgentDagGrid`, `SignalSummaryCard`, `DiffViewer`, `PolicyAuditCard`, `ArchitectureStrip`).
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/API.md](docs/API.md), and [docs/POLICY_RULES.md](docs/POLICY_RULES.md).
 
 ## Local Setup & Verification
 ```bash
 npm install
-# Add GEMINI_API_KEY=... to .env.local
-npm test        # Runs deterministic DLP + policy engine test suite
-npm run build   # Verifies TypeScript + Next.js production build
-npm run dev     # Starts local server at http://localhost:3000
+cp .env.example .env.local   # Add GEMINI_API_KEY
+npm test                     # Runs all 7 deterministic verification suites
+npm run build                # Verifies TypeScript + Next.js 16 Turbopack build
+npm run dev                  # Starts local server at http://localhost:3000
 ```
 
 ## AI & Open-Source Disclosures
-- Inference powered by Google Gemini 2.5 Flash via the official `@google/genai` SDK.
-- Built with Next.js 15, React 19, TypeScript, Tailwind CSS, Zod, and Lucide icons.
-- AI coding assistance was used during sprint scaffolding and test authoring; all architecture, deterministic policy guardrails, and end-to-end verification were reviewed and validated by Team BurgerOS.
+- Inference powered by Google Gemini 3.5 Flash-Lite via `@google/genai`.
+- Demo video voiceover powered by ElevenLabs.
+- Built with Next.js 16, React 19, TypeScript, Tailwind CSS, Zod, and Lucide icons.
