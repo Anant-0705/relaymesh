@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { runMultiAgentOrchestration } from "@/lib/agents/orchestrator";
+import { orchestrateLimiter } from "@/lib/agents/rateLimit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -11,6 +12,18 @@ const RequestSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const rl = orchestrateLimiter.check(clientIp);
+  if (!rl.allowed) {
+    return new Response(JSON.stringify({ error: "Rate limit exceeded. Please retry shortly." }), {
+      status: 429,
+      headers: {
+        "Content-Type": "application/json",
+        "Retry-After": String(rl.retryAfterSec),
+      },
+    });
+  }
+
   let body: unknown;
   try {
     body = await req.json();
@@ -60,6 +73,7 @@ export async function POST(req: NextRequest) {
       "Content-Type": "text/event-stream; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
+      "X-RateLimit-Remaining": String(rl.remaining),
     },
   });
 }
