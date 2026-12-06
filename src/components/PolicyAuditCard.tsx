@@ -5,9 +5,9 @@ import { AlertTriangle, CheckCircle2, Copy, Download, ShieldAlert, ShieldCheck, 
 import type { VerificationOutput } from "@/lib/agents/schemas";
 
 function statusPill(status: "PASS" | "WARN" | "FAIL") {
-  if (status === "PASS") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
-  if (status === "WARN") return "bg-amber-500/15 text-amber-300 border-amber-500/30";
-  return "bg-rose-500/15 text-rose-300 border-rose-500/30";
+  if (status === "PASS") return "bg-emerald-50 text-emerald-800 border-emerald-200";
+  if (status === "WARN") return "bg-amber-50 text-amber-800 border-amber-200";
+  return "bg-rose-50 text-rose-800 border-rose-200";
 }
 
 interface PolicyAuditCardProps {
@@ -33,29 +33,36 @@ export function PolicyAuditCard({
   onCopyPostmortem,
   onDownloadPostmortem,
 }: PolicyAuditCardProps) {
+  const verdictLabel =
+    verification.verdict === "BLOCKED"
+      ? "Blocked for safety"
+      : verification.verdict === "HUMAN_APPROVAL_REQUIRED"
+        ? "Needs human approval"
+        : "Safe to apply";
+
   return (
-    <div className="rounded-lg border border-slate-800 bg-[#0F141E] p-5 space-y-4">
+    <div className="rounded-xl border border-[#E4E2DC] bg-white p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
+        <h3 className="text-base font-semibold text-[#1A1A18] flex items-center gap-2">
           {verification.verdict === "BLOCKED" ? (
-            <ShieldAlert className="w-4 h-4 text-rose-400" />
+            <ShieldAlert className="w-4 h-4 text-rose-700" />
           ) : (
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <ShieldCheck className="w-4 h-4 text-emerald-700" />
           )}
-          Policy Critic & Human-in-the-Loop Gate
+          Safety Check &amp; Human Approval
         </h3>
         <div className="flex items-center gap-2">
-          <span className="font-mono text-xs text-slate-300">Safety: {verification.safetyScore}/100</span>
+          <span className="font-mono text-xs text-[#5E5D57] tabular-nums">Score: {verification.safetyScore}/100</span>
           <span
-            className={`font-mono text-xs px-2.5 py-0.5 rounded border ${
+            className={`font-mono text-xs px-2.5 py-0.5 rounded-md border ${
               verification.verdict === "BLOCKED"
-                ? "bg-rose-500/15 text-rose-300 border-rose-500/40"
+                ? "bg-rose-50 text-rose-800 border-rose-200"
                 : verification.verdict === "HUMAN_APPROVAL_REQUIRED"
-                  ? "bg-amber-500/15 text-amber-300 border-amber-500/40"
-                  : "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                  ? "bg-amber-50 text-amber-800 border-amber-200"
+                  : "bg-emerald-50 text-emerald-800 border-emerald-200"
             }`}
           >
-            {verification.verdict}
+            {verdictLabel}
           </span>
         </div>
       </div>
@@ -64,53 +71,53 @@ export function PolicyAuditCard({
         {verification.policyChecks.map((check, i) => (
           <div
             key={i}
-            className="rounded-md bg-[#090C12] border border-slate-800 px-3 py-2 flex items-start justify-between gap-3 text-xs"
+            className="rounded-lg bg-[#FAFAF8] border border-[#E4E2DC] px-3.5 py-2.5 flex items-start justify-between gap-3 text-sm"
           >
             <div>
-              <div className="font-medium text-slate-200">{check.rule}</div>
-              <div className="text-slate-400 mt-0.5">{check.detail}</div>
+              <div className="font-medium text-[#1A1A18]">{check.rule}</div>
+              <div className="text-xs text-[#5E5D57] mt-0.5">{check.detail}</div>
             </div>
-            <span className={`font-mono text-[10px] px-2 py-0.5 rounded border shrink-0 ${statusPill(check.status)}`}>
+            <span className={`font-mono text-[11px] px-2 py-0.5 rounded border shrink-0 ${statusPill(check.status)}`}>
               {check.status}
             </span>
           </div>
         ))}
       </div>
 
-      <p className="text-xs text-slate-300 border-l-2 border-sky-500 pl-3">{verification.reviewerRationale}</p>
+      <p className="text-sm text-[#3F3E39] border-l-2 border-[#1D4ED8] pl-3">{verification.reviewerRationale}</p>
 
-      <div className="border-t border-slate-800 pt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="border-t border-[#E4E2DC] pt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           {verification.verdict !== "BLOCKED" && approvalState === "pending" && (
             <>
               <button
                 type="button"
                 onClick={onApprove}
-                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs px-3.5 py-2 transition-all"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white font-medium text-sm px-4 py-2 transition-colors"
               >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                Approve Patch & Seal Audit
+                <CheckCircle2 className="w-4 h-4" />
+                Approve Fix
               </button>
               <button
                 type="button"
                 onClick={onReject}
-                className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 hover:border-rose-500/60 text-slate-300 hover:text-rose-200 text-xs px-3.5 py-2 transition-all"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D2CA] hover:border-rose-400 text-[#1A1A18] hover:text-rose-700 text-sm px-4 py-2 transition-colors"
               >
-                <XCircle className="w-3.5 h-3.5" />
-                Reject & Escalate
+                <XCircle className="w-4 h-4" />
+                Reject Fix
               </button>
             </>
           )}
           {approvalState === "approved" && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-800">
               <CheckCircle2 className="w-4 h-4" />
-              APPROVED BY OPERATOR AT {approvalTime}
+              Approved by engineer at {approvalTime}
             </span>
           )}
           {approvalState === "rejected" && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-mono text-rose-300">
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-rose-700">
               <AlertTriangle className="w-4 h-4" />
-              REJECTED & ESCALATED AT {approvalTime}
+              Rejected &amp; escalated at {approvalTime}
             </span>
           )}
         </div>
@@ -120,18 +127,18 @@ export function PolicyAuditCard({
             <button
               type="button"
               onClick={onCopyPostmortem}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 hover:border-slate-500 text-slate-200 text-xs px-3 py-2 transition-all"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D2CA] hover:bg-[#F2F0EA] text-[#1A1A18] text-sm px-3.5 py-2 transition-colors"
             >
-              <Copy className="w-3.5 h-3.5" />
-              {copied ? "Copied MD" : "Copy Postmortem"}
+              <Copy className="w-4 h-4" />
+              {copied ? "Copied report" : "Copy report"}
             </button>
             <button
               type="button"
               onClick={onDownloadPostmortem}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 hover:border-slate-500 text-slate-200 text-xs px-3 py-2 transition-all"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D2CA] hover:bg-[#F2F0EA] text-[#1A1A18] text-sm px-3.5 py-2 transition-colors"
             >
-              <Download className="w-3.5 h-3.5" />
-              Export .md
+              <Download className="w-4 h-4" />
+              Download .md
             </button>
           </div>
         )}

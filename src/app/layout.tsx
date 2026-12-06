@@ -1,20 +1,30 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const plexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-sans",
+  display: "swap",
+});
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "RelayMesh — Multi-Agent Incident & Release Orchestrator",
+  title: "RelayMesh — Turn Crash Logs Into Safe Code Fixes",
   description:
-    "Four specialized AI agents with deterministic safety guardrails that triage production incidents, localize root causes, synthesize minimal patches, and verify blast radius in real time.",
+    "Paste a crash log or error report. Four AI helpers hide leaked passwords, find the exact broken file, write a minimal code fix, and run a safety check before human approval.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
-      <body className="bg-[#090C12] text-[#F1F5F9] antialiased selection:bg-sky-500/30 selection:text-sky-100">
+    <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`}>
+      <body className="bg-[#F8F7F4] text-[#1A1A18] antialiased selection:bg-blue-100 selection:text-blue-950">
         {children}
       </body>
     </html>

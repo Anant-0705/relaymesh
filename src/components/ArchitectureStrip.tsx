@@ -1,37 +1,38 @@
 import React from "react";
 
-const LAYERS = [
+const STEPS = [
   {
-    step: "01",
-    title: "Pre-Inference DLP",
-    detail: "Scrubs AWS keys, JWTs, Bearer tokens, and DB passwords before any model call.",
+    step: "Step 1",
+    title: "Hide leaked passwords first",
+    detail: "Before any AI reads your logs, RelayMesh automatically hides API keys, tokens, and database passwords.",
   },
   {
-    step: "02",
-    title: "Typed 4-Agent DAG",
-    detail: "Zod-validated handoffs across Triage, Investigator, Remediator, and Policy Critic.",
+    step: "Step 2",
+    title: "Find the exact broken file",
+    detail: "Reads error lines and optional GitHub commits to pinpoint which file and line caused the crash.",
   },
   {
-    step: "03",
-    title: "Fail-Closed Policy Gate",
-    detail: "Deterministic safety rules block destructive ops and enforce SEV-1/2 human approval.",
+    step: "Step 3",
+    title: "Write the smallest safe fix",
+    detail: "Generates a clean code patch and a one-line undo command so engineers can recover quickly.",
   },
   {
-    step: "04",
-    title: "Audit & Postmortem",
-    detail: "Generates copy-ready Markdown postmortems and safe rollback commands in ~10s.",
+    step: "Step 4",
+    title: "Safety check & human approval",
+    detail: "Blocks risky commands like dropping database tables and requires a human click before big changes.",
   },
 ];
 
 export function ArchitectureStrip() {
   return (
-    <section aria-label="Architecture overview" className="border-t border-slate-800/70 pt-8">
+    <section aria-label="How RelayMesh works" className="border-t border-[#E4E2DC] pt-8">
+      <h2 className="text-base font-semibold text-[#1A1A18] mb-4">How RelayMesh works in plain English</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {LAYERS.map((layer) => (
-          <div key={layer.step} className="rounded-lg border border-slate-800/90 bg-[#0F141E] p-4">
-            <div className="font-mono text-[11px] text-sky-400">{layer.step}</div>
-            <h3 className="text-sm font-semibold text-slate-100 mt-1">{layer.title}</h3>
-            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">{layer.detail}</p>
+        {STEPS.map((layer) => (
+          <div key={layer.step} className="rounded-xl border border-[#E4E2DC] bg-white p-5">
+            <div className="font-mono text-xs text-[#1D4ED8] font-medium">{layer.step}</div>
+            <h3 className="text-sm font-semibold text-[#1A1A18] mt-1.5">{layer.title}</h3>
+            <p className="text-sm text-[#5E5D57] mt-1.5 leading-relaxed">{layer.detail}</p>
           </div>
         ))}
       </div>

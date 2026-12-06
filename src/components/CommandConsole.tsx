@@ -19,36 +19,16 @@ import { PolicyAuditCard } from "./PolicyAuditCard";
 import { SignalSummaryCard } from "./SignalSummaryCard";
 
 const INITIAL_STEPS: AgentStepTelemetry[] = [
-  {
-    agentId: "triage",
-    agentName: "01 · Intake & Triage",
-    role: "Severity classification, deduplication & blast-radius scoping",
-    status: "pending",
-  },
-  {
-    agentId: "investigator",
-    agentName: "02 · Root-Cause Investigator",
-    role: "Stack-trace correlation, file localization & evidence synthesis",
-    status: "pending",
-  },
-  {
-    agentId: "remediator",
-    agentName: "03 · Remediation Architect",
-    role: "Minimal unified code diff, safe rollback & verification plan",
-    status: "pending",
-  },
-  {
-    agentId: "verifier",
-    agentName: "04 · Policy & Safety Critic",
-    role: "Deterministic policy audit, blast-radius check & approval gating",
-    status: "pending",
-  },
+  { agentId: "triage", agentName: "1. Read & Protect Logs", role: "Severity & privacy check", status: "pending" },
+  { agentId: "investigator", agentName: "2. Find the Exact Bug", role: "Broken file localization", status: "pending" },
+  { agentId: "remediator", agentName: "3. Write the Code Fix", role: "Minimal patch & undo command", status: "pending" },
+  { agentId: "verifier", agentName: "4. Safety Check", role: "Block risky ops & require approval", status: "pending" },
 ];
 
 function severityBadge(sev: string) {
-  if (sev === "SEV-1") return "bg-rose-500/15 text-rose-300 border-rose-500/30";
-  if (sev === "SEV-2") return "bg-amber-500/15 text-amber-300 border-amber-500/30";
-  return "bg-sky-500/15 text-sky-300 border-sky-500/30";
+  if (sev === "SEV-1") return "bg-rose-50 text-rose-800 border-rose-200";
+  if (sev === "SEV-2") return "bg-amber-50 text-amber-800 border-amber-200";
+  return "bg-blue-50 text-blue-800 border-blue-200";
 }
 
 export default function CommandConsole() {
@@ -144,7 +124,7 @@ export default function CommandConsole() {
         }
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to run orchestration.");
+      setErrorMsg(err instanceof Error ? err.message : "Failed to run analysis.");
     } finally {
       setRunning(false);
     }
@@ -168,21 +148,21 @@ export default function CommandConsole() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${runId || "relaymesh"}-postmortem.md`;
+    a.download = `${runId || "relaymesh"}-report.md`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* Left: Crash Log Input */}
       <div className="lg:col-span-5 space-y-5">
-        <div className="rounded-lg border border-slate-800 bg-[#0F141E] p-5">
+        <div className="rounded-xl border border-[#E4E2DC] bg-white p-5">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-semibold tracking-tight text-slate-100 flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-sky-400" />
-              Incident Telemetry Input
+            <h2 className="text-base font-semibold text-[#1A1A18] flex items-center gap-2">
+              <Terminal className="w-4 h-4 text-[#1D4ED8]" />
+              1. Pick a sample or paste your own logs
             </h2>
-            <span className="text-[11px] font-mono text-slate-400">PRE-INFERENCE DLP ACTIVE</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
@@ -193,14 +173,14 @@ export default function CommandConsole() {
                   key={sc.id}
                   type="button"
                   onClick={() => selectPreset(sc.id)}
-                  className={`text-left px-3 py-2 rounded-md border text-xs transition-all ${
+                  className={`text-left px-3 py-2.5 rounded-lg border text-xs transition-colors ${
                     active
-                      ? "border-sky-500/70 bg-sky-500/10 text-slate-100"
-                      : "border-slate-800 bg-[#0B0F17] text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                      ? "border-[#1D4ED8] bg-blue-50/70 text-[#1A1A18]"
+                      : "border-[#E4E2DC] bg-[#FAFAF8] text-[#5E5D57] hover:border-[#C7C5BC] hover:text-[#1A1A18]"
                   }`}
                 >
-                  <div className="font-medium truncate">{sc.label}</div>
-                  <div className="text-[10px] font-mono text-slate-500 mt-0.5">
+                  <div className="font-semibold truncate">{sc.label}</div>
+                  <div className="text-[11px] font-mono text-[#5E5D57] mt-0.5">
                     {sc.service} · {sc.severityHint}
                   </div>
                 </button>
@@ -208,32 +188,34 @@ export default function CommandConsole() {
             })}
           </div>
 
-          <label className="block text-xs font-medium text-slate-400 mb-1.5">Production Logs / Stack Trace</label>
+          <label className="block text-sm font-medium text-[#1A1A18] mb-1.5">
+            Crash log or error messages (editable)
+          </label>
           <textarea
             value={logs}
             onChange={(e) => setLogs(e.target.value)}
-            rows={10}
+            rows={9}
             spellCheck={false}
-            className="w-full rounded-md border border-slate-800 bg-[#090C12] p-3 font-mono text-xs text-slate-200 leading-relaxed focus:outline-none focus:border-sky-500/60"
-            placeholder="Paste raw production error logs, stack traces, or webhook payloads..."
+            className="w-full rounded-lg border border-[#D4D2CA] bg-[#FAFAF8] p-3 font-mono text-xs text-[#1A1A18] leading-relaxed focus:outline-none focus:border-[#1D4ED8] focus:bg-white"
+            placeholder="Paste any error log or stack trace here..."
           />
 
           <div className="mt-3">
-            <label className="block text-xs font-medium text-slate-400 mb-1.5 flex items-center gap-1.5">
-              <GitBranch className="w-3.5 h-3.5 text-slate-500" />
-              Optional Public GitHub Repo or PR URL
+            <label className="block text-sm font-medium text-[#1A1A18] mb-1.5 flex items-center gap-1.5">
+              <GitBranch className="w-3.5 h-3.5 text-[#5E5D57]" />
+              Optional public GitHub repo or Pull Request URL
             </label>
             <input
               type="url"
               value={githubUrl}
               onChange={(e) => setGithubUrl(e.target.value)}
-              placeholder="https://github.com/owner/repo or .../pull/123"
-              className="w-full rounded-md border border-slate-800 bg-[#090C12] px-3 py-2 font-mono text-xs text-slate-200 focus:outline-none focus:border-sky-500/60"
+              placeholder="https://github.com/owner/repo"
+              className="w-full rounded-lg border border-[#D4D2CA] bg-[#FAFAF8] px-3 py-2 font-mono text-xs text-[#1A1A18] focus:outline-none focus:border-[#1D4ED8] focus:bg-white"
             />
           </div>
 
           {errorMsg && (
-            <div className="mt-3 rounded-md border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
               {errorMsg}
             </div>
           )}
@@ -242,67 +224,70 @@ export default function CommandConsole() {
             type="button"
             onClick={runPipeline}
             disabled={running || logs.trim().length < 20}
-            className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-md bg-sky-500 hover:bg-sky-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-semibold text-sm py-2.5 px-4 transition-all active:scale-[0.99]"
+            className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm py-3 px-4 transition-colors"
           >
             <Play className="w-4 h-4 fill-current" />
-            {running ? "Orchestrating 4-Agent Pipeline..." : "Run Multi-Agent Orchestration"}
+            {running ? "Analyzing crash logs live..." : "Find Bug & Write Safe Fix"}
           </button>
         </div>
 
         {signals && <SignalSummaryCard runId={runId} signals={signals} githubCtx={githubCtx} />}
       </div>
 
+      {/* Right: Live Results */}
       <div className="lg:col-span-7 space-y-5">
         <AgentDagGrid steps={steps} running={running} totalLatencyMs={totalLatencyMs} />
 
         {triage && (
-          <div className="rounded-lg border border-slate-800 bg-[#0F141E] p-5 space-y-4">
+          <div className="rounded-xl border border-[#E4E2DC] bg-white p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[11px] font-mono text-slate-500 uppercase">Triage & Root-Cause Synthesis</div>
-                <h3 className="text-base font-semibold text-slate-100 mt-0.5">{triage.incidentTitle}</h3>
+                <div className="text-xs font-mono text-[#5E5D57]">What broke &amp; why</div>
+                <h3 className="text-lg font-semibold text-[#1A1A18] mt-0.5">{triage.incidentTitle}</h3>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`font-mono text-xs px-2 py-0.5 rounded border ${severityBadge(triage.severity)}`}>
+                <span className={`font-mono text-xs px-2.5 py-0.5 rounded-md border ${severityBadge(triage.severity)}`}>
                   {triage.severity}
                 </span>
-                <span className="font-mono text-xs px-2 py-0.5 rounded border border-slate-700 bg-slate-800/60 text-slate-300">
+                <span className="font-mono text-xs px-2.5 py-0.5 rounded-md border border-[#E4E2DC] bg-[#F8F7F4] text-[#5E5D57]">
                   {triage.category}
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-              <div className="rounded-md bg-[#090C12] border border-slate-800/80 p-3">
-                <div className="text-slate-400 font-medium mb-1">Blast Radius</div>
-                <p className="text-slate-200 leading-relaxed">{triage.blastRadiusSummary}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+              <div className="rounded-lg bg-[#FAFAF8] border border-[#E4E2DC] p-3.5">
+                <div className="text-xs font-semibold text-[#5E5D57] mb-1">Who is affected</div>
+                <p className="text-[#1A1A18] leading-relaxed">{triage.blastRadiusSummary}</p>
               </div>
-              <div className="rounded-md bg-[#090C12] border border-slate-800/80 p-3">
-                <div className="text-slate-400 font-medium mb-1">Immediate Containment</div>
-                <p className="text-slate-200 leading-relaxed">{triage.immediateContainment}</p>
+              <div className="rounded-lg bg-[#FAFAF8] border border-[#E4E2DC] p-3.5">
+                <div className="text-xs font-semibold text-[#5E5D57] mb-1">Quick way to stop the bleeding</div>
+                <p className="text-[#1A1A18] leading-relaxed">{triage.immediateContainment}</p>
               </div>
             </div>
 
             {investigation && (
-              <div className="border-t border-slate-800 pt-4 space-y-3">
+              <div className="border-t border-[#E4E2DC] pt-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                    <FileCode2 className="w-4 h-4 text-sky-400" />
-                    Localized Root Cause
+                  <span className="text-sm font-semibold text-[#1A1A18] flex items-center gap-1.5">
+                    <FileCode2 className="w-4 h-4 text-[#1D4ED8]" />
+                    Root Cause Found
                   </span>
-                  <span className="font-mono text-xs text-emerald-300">Confidence: {investigation.confidence}%</span>
+                  <span className="font-mono text-xs text-emerald-700 tabular-nums">
+                    Confidence: {investigation.confidence}%
+                  </span>
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed">{investigation.rootCauseSummary}</p>
+                <p className="text-sm text-[#3F3E39] leading-relaxed">{investigation.rootCauseSummary}</p>
                 <div className="space-y-1.5">
                   {investigation.suspectFiles.map((f, idx) => (
                     <div
                       key={`${f.path}-${idx}`}
-                      className="rounded bg-[#090C12] border border-slate-800 px-3 py-2 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1"
+                      className="rounded-lg bg-[#FAFAF8] border border-[#E4E2DC] px-3.5 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1"
                     >
-                      <span className="font-mono text-sky-300">
+                      <span className="font-mono text-[#1D4ED8] font-medium">
                         {f.path}:{f.lineRange}
                       </span>
-                      <span className="text-slate-400">{f.reason}</span>
+                      <span className="text-[#5E5D57]">{f.reason}</span>
                     </div>
                   ))}
                 </div>
@@ -312,23 +297,21 @@ export default function CommandConsole() {
         )}
 
         {remediation && (
-          <div className="rounded-lg border border-slate-800 bg-[#0F141E] p-5 space-y-3">
+          <div className="rounded-xl border border-[#E4E2DC] bg-white p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-                <Wrench className="w-4 h-4 text-sky-400" />
-                Synthesized Patch Diff ({remediation.strategy})
+              <h3 className="text-base font-semibold text-[#1A1A18] flex items-center gap-2">
+                <Wrench className="w-4 h-4 text-[#1D4ED8]" />
+                Suggested Code Fix
               </h3>
-              <span className="font-mono text-xs text-slate-400">
-                Est. Recovery: ~{remediation.estimatedRecoveryMinutes}m
+              <span className="font-mono text-xs text-[#5E5D57] tabular-nums">
+                Est. fix time: ~{remediation.estimatedRecoveryMinutes} min
               </span>
             </div>
-            <p className="text-xs text-slate-300">{remediation.summary}</p>
+            <p className="text-sm text-[#3F3E39]">{remediation.summary}</p>
             <DiffViewer diff={remediation.unifiedDiff} />
-            <div className="rounded-md border border-slate-800 bg-[#090C12] px-3 py-2 flex items-center justify-between gap-3">
-              <div className="text-xs font-mono text-amber-300 truncate">
-                <span className="text-slate-500 mr-2">ROLLBACK:</span>
-                {remediation.rollbackCommand}
-              </div>
+            <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs font-mono text-amber-900 overflow-x-auto">
+              <span className="font-semibold mr-2">Undo command:</span>
+              {remediation.rollbackCommand}
             </div>
           </div>
         )}

@@ -3,22 +3,24 @@
 @tailwind utilities;
 
 :root {
-  --bg: #090c12;
-  --surface: #0f141e;
-  --surface-elevated: #141b29;
-  --border: #1e293b;
-  --ink: #f1f5f9;
-  --muted: #94a3b8;
-  --accent: #38bdf8;
-  --emerald: #10b981;
-  --amber: #f59e0b;
-  --rose: #f43f5e;
+  --bg: #f8f7f4;
+  --surface: #ffffff;
+  --surface-soft: #f2f0ea;
+  --border: #e4e2dc;
+  --ink: #1a1a18;
+  --muted: #5e5d57;
+  --accent: #1d4ed8;
+  --pass: #15803d;
+  --warn: #b45309;
+  --fail: #be123c;
 }
 
 body {
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   background-color: var(--bg);
   color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 code,
@@ -26,15 +28,7 @@ pre {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@keyframes pulse-border {
-  0%, 100% {
-    border-color: rgba(56, 189, 248, 0.35);
-  }
-  50% {
-    border-color: rgba(56, 189, 248, 0.9);
-  }
-}
-
 .agent-running {
-  animation: pulse-border 1.6s ease-in-out infinite;
+  border-color: #1d4ed8;
+  background-color: #eff6ff;
 }

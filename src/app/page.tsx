@@ -3,29 +3,29 @@ import CommandConsole from "@/components/CommandConsole";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#090C12] text-slate-100">
-      <header className="border-b border-slate-800/80 bg-[#090C12]/90 backdrop-blur sticky top-0 z-20">
-        <div className="max-w-[1320px] mx-auto px-6 h-14 flex items-center justify-between">
+    <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#1A1A18]">
+      <header className="border-b border-[#E4E2DC] bg-white/90 backdrop-blur sticky top-0 z-20">
+        <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-6 h-6 rounded bg-sky-500/15 border border-sky-400/50 flex items-center justify-center">
-              <div className="w-2 h-2 rounded-sm bg-sky-400" />
+            <div className="w-7 h-7 rounded-md bg-[#1D4ED8] text-white flex items-center justify-center font-mono text-xs font-semibold">
+              RM
             </div>
-            <span className="font-semibold tracking-tight text-sm text-slate-100">RelayMesh</span>
-            <span className="hidden sm:inline-block text-[11px] font-mono text-slate-500 border-l border-slate-800 pl-3">
-              Multi-Agent Incident & Release Orchestrator
+            <span className="font-semibold tracking-tight text-base text-[#1A1A18]">RelayMesh</span>
+            <span className="hidden sm:inline-block text-xs text-[#5E5D57] border-l border-[#E4E2DC] pl-3">
+              Automatic Bug Finder &amp; Safe Code Fixer
             </span>
           </div>
 
-          <div className="flex items-center gap-4 text-xs">
-            <span className="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              Gemini 3.5 Flash-Lite · 4-Agent DAG
+          <div className="flex items-center gap-4 text-sm">
+            <span className="hidden md:inline-flex items-center gap-1.5 font-mono text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+              Live AI · 4 Safety Steps
             </span>
             <a
               href="https://github.com/Anant-0705/relaymesh"
               target="_blank"
               rel="noreferrer"
-              className="text-slate-400 hover:text-slate-100 font-mono transition-colors"
+              className="text-[#5E5D57] hover:text-[#1A1A18] font-medium transition-colors"
             >
               GitHub
             </a>
@@ -33,49 +33,41 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-[1320px] w-full mx-auto px-6 py-8 space-y-8">
-        <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800/70 pb-6">
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 py-8 space-y-8">
+        <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E4E2DC] pb-6">
           <div className="max-w-2xl space-y-2">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-sky-400">
-              Zyrelyx Global AI Hackathon · Team BurgerOS
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-50">
-              Autonomous incident triage to verified patch diff in one streaming DAG.
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1A1A18] leading-tight">
+              Paste a crash log. Get the exact bug, a code fix, and a safety check in 10 seconds.
             </h1>
-            <p className="text-sm text-slate-400 leading-relaxed">
-              Four specialized agents scrub secrets before inference, correlate stack traces with GitHub commits,
-              synthesize minimal unified diffs, and enforce deterministic safety policies before human approval.
+            <p className="text-base text-[#5E5D57] leading-relaxed">
+              RelayMesh automatically hides leaked passwords first, pinpoints which file broke, writes the smallest safe
+              code patch, and double-checks for risky commands before any engineer approves it.
             </p>
           </div>
-          <div className="flex items-center gap-6 font-mono text-xs text-slate-400 shrink-0">
+          <div className="flex items-center gap-6 font-mono text-xs text-[#5E5D57] shrink-0 tabular-nums">
             <div>
-              <div className="text-slate-100 font-semibold text-base">4</div>
-              <div className="text-[11px]">Typed Agents</div>
+              <div className="text-[#1A1A18] font-semibold text-lg">4 Steps</div>
+              <div>Live AI helpers</div>
             </div>
-            <div className="h-8 w-px bg-slate-800" />
+            <div className="h-9 w-px bg-[#E4E2DC]" />
             <div>
-              <div className="text-slate-100 font-semibold text-base">SSE</div>
-              <div className="text-[11px]">Live Stream</div>
-            </div>
-            <div className="h-8 w-px bg-slate-800" />
-            <div>
-              <div className="text-slate-100 font-semibold text-base">0-Trust</div>
-              <div className="text-[11px]">Policy Gate</div>
+              <div className="text-[#1A1A18] font-semibold text-lg">~10s</div>
+              <div>Full analysis</div>
             </div>
           </div>
         </section>
 
-        <section aria-label="Multi-Agent Command Console">
+        <section aria-label="Interactive Crash Analyzer">
           <CommandConsole />
         </section>
 
         <ArchitectureStrip />
       </main>
 
-      <footer className="border-t border-slate-800/80 py-5 mt-12">
-        <div className="max-w-[1320px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <footer className="border-t border-[#E4E2DC] bg-white py-5 mt-12">
+        <div className="max-w-[1280px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#5E5D57]">
           <span>RelayMesh · Built by Team BurgerOS (Anant Singhal, Aaditya Singhal, Satvik Srivastava)</span>
-          <span className="font-mono">Next.js 16 · TypeScript · @google/genai · Zod · Deterministic DLP</span>
+          <span className="font-mono">Next.js 16 · IBM Plex Sans · Gemini 3.5 Flash-Lite · Privacy-First</span>
         </div>
       </footer>
     </div>

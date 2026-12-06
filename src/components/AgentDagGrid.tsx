@@ -10,67 +10,79 @@ interface AgentDagGridProps {
   totalLatencyMs: number | null;
 }
 
+const FRIENDLY_NAMES: Record<AgentStepTelemetry["agentId"], { title: string; desc: string }> = {
+  triage: {
+    title: "1. Read & Protect Logs",
+    desc: "Checks how serious the outage is, hides leaked passwords, and lists affected services.",
+  },
+  investigator: {
+    title: "2. Find the Exact Bug",
+    desc: "Traces error lines and recent code changes to locate the exact file that broke.",
+  },
+  remediator: {
+    title: "3. Write the Code Fix",
+    desc: "Drafts the smallest safe code patch plus an easy undo command.",
+  },
+  verifier: {
+    title: "4. Safety Check",
+    desc: "Scans the fix for risky commands and enforces human approval on major outages.",
+  },
+};
+
 export function AgentDagGrid({ steps, running, totalLatencyMs }: AgentDagGridProps) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-[#0F141E] p-5">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-semibold tracking-tight text-slate-100 flex items-center gap-2">
-          <Activity className="w-4 h-4 text-sky-400" />
-          Live Multi-Agent Execution DAG
+    <div className="rounded-xl border border-[#E4E2DC] bg-white p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 className="text-base font-semibold text-[#1A1A18] flex items-center gap-2">
+          <Activity className="w-4 h-4 text-[#1D4ED8]" />
+          Live 4-Step Progress
         </h2>
         {totalLatencyMs !== null ? (
-          <span className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded">
-            <Clock className="w-3 h-3" />
-            Completed in {(totalLatencyMs / 1000).toFixed(2)}s
+          <span className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md tabular-nums">
+            <Clock className="w-3.5 h-3.5" />
+            Done in {(totalLatencyMs / 1000).toFixed(2)}s
           </span>
         ) : running ? (
-          <span className="font-mono text-xs text-sky-300">STREAMING SSE TELEMETRY...</span>
+          <span className="font-mono text-xs text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md">
+            Working live...
+          </span>
         ) : (
-          <span className="font-mono text-xs text-slate-500">IDLE · READY</span>
+          <span className="font-mono text-xs text-[#5E5D57]">Ready to run</span>
         )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {steps.map((step) => (
-          <div
-            key={step.agentId}
-            className={`rounded-md border p-3.5 transition-all ${
-              step.status === "running"
-                ? "bg-[#141B29] agent-running"
-                : step.status === "completed"
-                  ? "border-emerald-500/35 bg-[#0C1418]"
-                  : step.status === "error"
-                    ? "border-rose-500/40 bg-rose-950/20"
-                    : "border-slate-800/90 bg-[#0B0F17]"
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-100">{step.agentName}</span>
-              {step.status === "completed" && (
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-400">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  {step.latencyMs}ms
-                </span>
-              )}
-              {step.status === "running" && <span className="font-mono text-[11px] text-sky-400">RUNNING</span>}
-              {step.status === "pending" && <span className="font-mono text-[11px] text-slate-600">QUEUED</span>}
-              {step.status === "error" && <span className="font-mono text-[11px] text-rose-400">ERROR</span>}
-            </div>
-            <p className="text-[11px] text-slate-400 mt-1 leading-snug">{step.role}</p>
-            {step.toolsUsed && step.toolsUsed.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-2">
-                {step.toolsUsed.map((tool) => (
-                  <span
-                    key={tool}
-                    className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400"
-                  >
-                    {tool}()
+        {steps.map((step) => {
+          const friendly = FRIENDLY_NAMES[step.agentId];
+          return (
+            <div
+              key={step.agentId}
+              className={`rounded-lg border p-4 transition-colors ${
+                step.status === "running"
+                  ? "agent-running"
+                  : step.status === "completed"
+                    ? "border-emerald-200 bg-emerald-50/40"
+                    : step.status === "error"
+                      ? "border-rose-200 bg-rose-50"
+                      : "border-[#E4E2DC] bg-[#FAFAF8]"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-[#1A1A18]">{friendly.title}</span>
+                {step.status === "completed" && (
+                  <span className="inline-flex items-center gap-1 font-mono text-xs text-emerald-700 tabular-nums">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {step.latencyMs}ms
                   </span>
-                ))}
+                )}
+                {step.status === "running" && <span className="font-mono text-xs text-[#1D4ED8]">Running</span>}
+                {step.status === "pending" && <span className="font-mono text-xs text-[#8C8B84]">Waiting</span>}
+                {step.status === "error" && <span className="font-mono text-xs text-rose-700">Error</span>}
               </div>
-            )}
-          </div>
-        ))}
+              <p className="text-xs text-[#5E5D57] mt-1.5 leading-relaxed">{friendly.desc}</p>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
